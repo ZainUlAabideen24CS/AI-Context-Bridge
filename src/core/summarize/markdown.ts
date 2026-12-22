@@ -1,6 +1,7 @@
 import type { UniversalConversation } from "../../shared/types/conversation";
 import type { ContextConflict, ContextItem } from "../process/types";
-import { SUMMARY_SECTIONS, visibleSummaryItems } from "./template";
+import { hasOverviewContent, renderConversationSummary, type ConversationOverview } from "./overview";
+import { omittedItemCounts, SUMMARY_SECTIONS, visibleSummaryItems } from "./template";
 
 function statusLabel(item: ContextItem): string {
   if (item.resolution === "superseded") return "Superseded";
@@ -87,22 +88,38 @@ function renderOverview(conversation: UniversalConversation, warnings: readonly 
 export function renderContextMarkdown(
   conversation: UniversalConversation,
   items: readonly ContextItem[],
-  _conflicts: readonly ContextConflict[],
+  conflicts: readonly ContextConflict[],
   warnings: readonly string[] = [],
+  overview: ConversationOverview | null = null,
 ): string {
   const sections = ["# Conversation Context"];
   const visibleItems = visibleSummaryItems(items);
+  const omitted = omittedItemCounts(items);
 
   for (const section of SUMMARY_SECTIONS) {
     const sectionItems = visibleItems.filter((item) => section.categories.includes(item.category));
     if (section.id !== "overview" && sectionItems.length === 0) continue;
 
+    const conflictNotes = section.id === "decisions" && conflicts.length > 0
+      ? `\n\n### Conflicts and uncertainty\n\n${conflicts.map((conflict) => {
+        const status = conflict.status === "unresolved" ? "Unresolved; review required" : "Resolved";
+        const sources = [...new Set(conflict.sourceRefs.map((source) => source.messageId))];
+        return `- **${status}** for ${conflict.topicKey}. Sources: ${sources.map((id) => `\`${id}\``).join(", ")}`;
+      }).join("\n")}`
+      : "";
     const content = section.id === "overview"
       ? renderOverview(conversation, warnings)
       : section.id === "problems"
         ? renderProblemItems(sectionItems)
-        : sectionItems.map(renderItem).join("\n\n");
-    sections.push(`## ${section.title}\n\n${content}`);
+        : sectionItems.map(renderItem).join("\n\n") + conflictNotes;
+    const omittedHere = omitted.get(section.id) ?? 0;
+    const omittedNote = omittedHere > 0
+      ? `\n\n_… ${omittedHere} more item(s) left out of this section (lower priority or older). They remain in the extracted context data._`
+      : "";
+    sections.push(`## ${section.title}\n\n${content}${omittedNote}`);
+    if (section.id === "overview" && hasOverviewContent(overview)) {
+      sections.push(`## Conversation Summary\n\n${renderConversationSummary(overview)}`);
+    }
   }
 
   return `${sections.join("\n\n").trim()}\n`;

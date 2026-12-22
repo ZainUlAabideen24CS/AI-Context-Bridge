@@ -26,12 +26,28 @@ export interface ConversationValidation {
   warnings: string[];
 }
 
+/** Structural extraction counters only. Values never contain page content or identifiers. */
+export interface ExtractionDiagnostics {
+  detectedPlatform: SupportedPlatform | null;
+  selectedAdapter: string | null;
+  transcriptContainerCount: number | null;
+  userRootCandidateCount: number | null;
+  assistantRootCandidateCount: number | null;
+  selectedMessageRootCount: number | null;
+  userContentRegionCount: number | null;
+  assistantContentRegionCount: number | null;
+  nonEmptySerializedMessageCount: number | null;
+  emptyMessagesRejectedByValidation: number | null;
+  extractionErrors: string[];
+}
+
 export interface ConversationExtractionResult {
   conversation: UniversalConversation;
   source_url: string;
   extracted_at: string;
   warnings: string[];
   validation: ConversationValidation;
+  diagnostics?: ExtractionDiagnostics;
 }
 
 export type ExtractionProgressStage = "connecting" | "extracting" | "validating" | "complete";

@@ -1,4 +1,5 @@
 import type { ConversationRole, MessageContentType } from "../../shared/types/conversation";
+import type { SupportedPlatform } from "../../shared/types/platform";
 
 export interface ExtractedMessage {
   sourceId?: string | null;
@@ -9,6 +10,7 @@ export interface ExtractedMessage {
 }
 
 export interface ExtractedConversation {
+  platform?: SupportedPlatform;
   conversationId: string;
   title: string | null;
   messages: ExtractedMessage[];

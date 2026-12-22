@@ -52,4 +52,15 @@ describe("normalizeConversation", () => {
       content: expect.stringContaining("```ts"),
     });
   });
+
+  it("propagates a non-ChatGPT adapter platform through the universal schema", () => {
+    const conversation = normalizeConversation({
+      platform: "claude",
+      conversationId: "claude-conv",
+      title: "Claude thread",
+      messages: [{ sourceId: "native-1", role: "assistant", content: "Answer", timestamp: "2026-01-01T00:00:00Z" }],
+    });
+    expect(conversation.platform).toBe("claude");
+    expect(conversation.messages[0]).toMatchObject({ platform: "claude", message_id: "claude_native-1", timestamp: "2026-01-01T00:00:00Z" });
+  });
 });

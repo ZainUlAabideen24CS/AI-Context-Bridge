@@ -25,10 +25,28 @@ function splitSentences(line: string): string[] {
   return line.split(/(?<=[.!?])\s+(?=[A-Z0-9“"'])/u).map((part) => part.trim()).filter(Boolean);
 }
 
-function getStatements(content: string): { statements: string[]; codeBlocks: string[] } {
+interface Statement {
+  /** Text the category rules are matched against. */
+  match: string;
+  /** Text stored on the item. It is always an exact substring of the message content. */
+  text: string;
+}
+
+const LIST_ITEM_RE = /^\s*(?:[-*+]|\d{1,2}[.)])\s+\S/;
+const MAX_LIST_ITEMS = 8;
+
+function headerHasCategory(header: string): boolean {
+  return CATEGORY_RULES.some((rule) => rule.pattern.test(header));
+}
+
+function getStatements(content: string): { statements: Statement[]; codeBlocks: string[] } {
   const codeBlocks = [...content.matchAll(/```[^\n]*\n[\s\S]*?```/g)].map((match) => match[0]);
   const withoutCode = content.replace(/```[^\n]*\n[\s\S]*?```/g, " ");
-  const statements = withoutCode.split(/\r?\n/).flatMap((rawLine) => {
+  const lines = withoutCode.split(/\r?\n/);
+  const statements: Statement[] = [];
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const rawLine = lines[index] ?? "";
     // Extracted rich-text often prefixes every line with a Markdown list marker.
     // Remove it before checking for timestamps and log levels.
     const line = rawLine.trim().replace(/^(?:[-*+]\s+|\d{1,2}[.)]\s+)/, "");
@@ -38,10 +56,35 @@ function getStatements(content: string): { statements: string[]; codeBlocks: str
     if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?\s+\[(?:info|debug|trace)\]/i.test(line)
       || /\breasoning summary item completed\b/i.test(line)
       // ChatGPT client registration telemetry is not conversation context.
-      || /\/ces\/v\d+\/rgstr\b/i.test(line)) return [];
+      || /\/ces\/v\d+\/rgstr\b/i.test(line)) continue;
     const normalized = line.replace(/^\s{0,3}(?:[-*+]\s+|\d{1,2}[.)]\s+|#{1,6}\s+)/, "").trim();
-    return (timestampedLog ? [normalized] : splitSentences(normalized)).filter(Boolean);
-  });
+
+    // "Pending tasks:" followed by a list: keep the list together with its heading
+    // instead of producing an item that only contains the heading.
+    if (!timestampedLog && normalized.endsWith(":") && rawLine.trim() === normalized && headerHasCategory(normalized)) {
+      let next = index + 1;
+      if ((lines[next] ?? "").trim() === "" && LIST_ITEM_RE.test(lines[next + 1] ?? "")) next += 1;
+      let end = index;
+      let count = 0;
+      while (next < lines.length && count < MAX_LIST_ITEMS && LIST_ITEM_RE.test(lines[next] ?? "")) {
+        end = next;
+        next += 1;
+        count += 1;
+      }
+      if (end > index) {
+        const block = lines.slice(index, end + 1).join("\n").trim();
+        if (content.includes(block)) {
+          statements.push({ match: normalized, text: block });
+          index = end;
+          continue;
+        }
+      }
+    }
+
+    for (const sentence of timestampedLog ? [normalized] : splitSentences(normalized)) {
+      if (sentence) statements.push({ match: sentence, text: sentence });
+    }
+  }
   return { statements, codeBlocks };
 }
 
@@ -105,38 +148,57 @@ function createItem(
   };
 }
 
-function classifyStatement(message: UniversalMessage, messageIndex: number, statement: string): ContextItem[] {
+function classifyStatement(message: UniversalMessage, messageIndex: number, statement: Statement): ContextItem[] {
   const items: ContextItem[] = [];
   const seenCategories = new Set<ContextCategory>();
+  const { match, text } = statement;
+
+  // An assistant sentence that starts with "if/agar" describes a possibility, not a real problem.
+  const hypothetical = message.role === "assistant" && /^\s*(?:agar|if|jab|when|in case|kya)\b/i.test(match);
+
+  // Questions, step-by-step instructions and feature descriptions are not requirements, decisions or progress.
+  const isQuestion = /\?\s*["”')\]]*$/.test(match);
+  const asksInRomanUrdu = /\b(?:kia|kya|kyun|kyu|kaise|kese|kaun|kon|kahan|kidhr|btao|batao|bataen)\b/i.test(match);
+  const isInstruction = message.role === "assistant"
+    && (/\b(?:karein|karen|kijiye|kijye|dabayen|dabaein|chunein|daalein|likhein|kholen|kholein|chalayen|chalayein|dekhein)\b/i.test(match)
+      || /^(?:select|choose|click|open|go to|enter|type|run|press|copy|paste|check|set|create|add)\b/i.test(match));
+  const describesFeature = /^(?:change|view|set|select|click|open|choose|enter|create|add|show|see|check|go to|upload|download)\b/i.test(match);
 
   for (const rule of CATEGORY_RULES) {
-    if (rule.pattern.test(statement)) {
+    if (rule.userOnly && message.role !== "user") continue;
+    if (rule.userOnly && (rule.category === "requirement" || rule.category === "preference") && (isQuestion || asksInRomanUrdu)) continue;
+    if (message.role === "assistant" && isQuestion
+      && ["next_step", "task", "completed_work", "decision", "requirement"].includes(rule.category)) continue;
+    if (isInstruction && (rule.category === "decision" || rule.category === "completed_work")) continue;
+    if (describesFeature && (rule.category === "completed_work" || rule.category === "task")) continue;
+    if (rule.category === "problem" && hypothetical) continue;
+    if (rule.pattern.test(match)) {
       if (rule.category === "decision") {
-        for (const topic of topicsForDecision(statement)) {
-          items.push(createItem(message, messageIndex, rule.category, statement, rule.confidence, topic));
+        for (const topic of topicsForDecision(match)) {
+          items.push(createItem(message, messageIndex, rule.category, text, rule.confidence, topic));
         }
       } else {
-        items.push(createItem(message, messageIndex, rule.category, statement, rule.confidence));
+        items.push(createItem(message, messageIndex, rule.category, text, rule.confidence));
       }
       seenCategories.add(rule.category);
     }
   }
 
-  const technology = TECHNOLOGY_ENTRIES.some((entry) => entry.pattern.test(statement));
-  const mentionsTechnologyStack = /\b(?:technology stack|tech stack|frameworks? and tools|tools? include)\b/i.test(statement);
+  const technology = TECHNOLOGY_ENTRIES.some((entry) => entry.pattern.test(match));
+  const mentionsTechnologyStack = /\b(?:technology stack|tech stack|frameworks? and tools|tools? include)\b/i.test(match);
   if ((technology || mentionsTechnologyStack) && !seenCategories.has("technology")) {
-    items.push(createItem(message, messageIndex, "technology", statement, technology ? "high" : "medium"));
+    items.push(createItem(message, messageIndex, "technology", text, technology ? "high" : "medium"));
   }
 
   // Explicit Markdown links and prose-introduced references are useful. Raw URLs
   // embedded in telemetry/query parameters are retained in problem text but are
   // not promoted to reusable code references.
-  const links = [...statement.matchAll(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g)]
-    .filter((match) => !isTelemetryUrl(match[1] ?? ""));
-  const contextualUrl = /\b(?:see|reference|docs?|documentation|source|link)\s*:?\s*https?:\/\/[^\s)]+/i.test(statement)
-    && !isTelemetryUrl(statement);
+  const links = [...match.matchAll(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g)]
+    .filter((link) => !isTelemetryUrl(link[1] ?? ""));
+  const contextualUrl = /\b(?:see|reference|docs?|documentation|source|link)\s*:?\s*https?:\/\/[^\s)]+/i.test(match)
+    && !isTelemetryUrl(match);
   if ((links.length > 0 || contextualUrl) && !seenCategories.has("code_reference")) {
-    items.push(createItem(message, messageIndex, "code_reference", statement, "high"));
+    items.push(createItem(message, messageIndex, "code_reference", text, "high"));
   }
 
   return items;

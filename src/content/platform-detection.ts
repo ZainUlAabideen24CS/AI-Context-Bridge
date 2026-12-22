@@ -1,4 +1,6 @@
 import type { PlatformDetectionResult, SupportedPlatform } from "../shared/types/platform";
+import { PLATFORM_LABELS } from "../shared/types/platform";
+import { platformForHostname } from "../shared/platform-matching";
 
 export function detectPlatform(url: string, pageTitle: string): PlatformDetectionResult {
   let hostname: string;
@@ -15,16 +17,21 @@ export function detectPlatform(url: string, pageTitle: string): PlatformDetectio
     };
   }
 
-  const platform: SupportedPlatform | null =
-    hostname === "chatgpt.com" || hostname.endsWith(".chatgpt.com") || hostname === "chat.openai.com"
-      ? "chatgpt"
-      : null;
+  const platform: SupportedPlatform | null = platformForHostname(hostname);
+
+  const message = platform === null
+  ? "This page is not one of the supported AI platforms."
+  : platform === "chatgpt" ||
+    platform === "claude" ||
+    platform === "perplexity"
+    ? `${PLATFORM_LABELS[platform]} identified and ready for conversation extraction.`
+    : `${PLATFORM_LABELS[platform]} identified. Conversation extraction is not implemented yet.`;
 
   return {
     platform,
     supported: platform !== null,
     pageTitle,
     pageUrl: url,
-    message: platform === "chatgpt" ? "ChatGPT is ready." : "This platform is not supported yet.",
+    message,
   };
 }

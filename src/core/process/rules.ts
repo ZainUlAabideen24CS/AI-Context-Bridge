@@ -4,6 +4,8 @@ export interface CategoryRule {
   category: ContextCategory;
   pattern: RegExp;
   confidence: "high" | "medium";
+  /** Rule only applies to the user's own messages (e.g. Roman Urdu requests), never to assistant text. */
+  userOnly?: boolean;
 }
 
 export const CATEGORY_RULES: readonly CategoryRule[] = [
@@ -17,6 +19,16 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
   { category: "preference", pattern: /\b(?:i prefer|my preference|please keep|i like|i don't like|always use|never use|working style)\b/i, confidence: "high" },
   { category: "project", pattern: /\b(?:this project|the project is|project overview|project goal|we are building|i am building|i'm building|the goal is|working on a)\b/i, confidence: "medium" },
   { category: "important_fact", pattern: /\b(?:important fact|fact\s*:|remember that|note that|assumption\s*:|key detail)/i, confidence: "high" },
+
+  // Roman Urdu / Hindi (Latin script) patterns. Spelling varies a lot in chat, so common variants are listed.
+  { category: "requirement", pattern: /\b(?:chahiye|chahie|chahta|chahti|chahte|zaroori|zaruri|lazmi|karna (?:hy|hai|hoga)|kar do|karo|do mujh[ey]|de do|bana do|bna do|banao|bnao|mat karo|nahi karna|nhi karna)\b/i, confidence: "medium", userOnly: true },
+  { category: "completed_work", pattern: /\b(?:ban gay[ai]|bn gay[ai]|bana diya|bna diya|ho gay[ai]|kar diya|kar dia|kar di|mukammal|theek ho gay[ai]|fix ho gay[ai]|ready (?:hai|hy))\b/i, confidence: "medium" },
+  { category: "problem", pattern: /\b(?:masla|masle|masal[ae]|error (?:aa|a) (?:gaya|gya|raha|rha)|nahi chal|nhi chal|kaam nahi|kaam nhi|ghalat|kharab|nahi mil|nhi mil|nazar nahi)\b/i, confidence: "medium" },
+  { category: "next_step", pattern: /\b(?:agla step|agle step|ab ye karo|ab hum|phir hum)\b/i, confidence: "medium" },
+  { category: "task", pattern: /\b(?:(?:baqi|baaqi|baki)\s+(?:kaam|tasks?|hai|hy)|kaam\s+(?:baqi|baaqi|baki)|abhi karna|karna baqi)\b/i, confidence: "medium" },
+  { category: "preference", pattern: /\b(?:roman urdu|urdu mein|urdu me|hindi mein|chhota rakho|choti rakho|simple rakho|short rakho|mujh[ey] pasand)\b/i, confidence: "medium", userOnly: true },
+  { category: "project", pattern: /\b(?:(?:bna|bana|banata|banati)\s+(?:rha|raha|rahi|rhi)\s+(?:hon|hoon|hun|hu|hy|hai)|(?:hamara|hamare|mera|meri)\s+(?:project|extension|app|website))\b/i, confidence: "medium", userOnly: true },
+  { category: "decision", pattern: /\b(?:isi ko use|yehi use|ye use karo|ye use karen?ge|isi par|final karo|chun liya)\b/i, confidence: "medium" },
 ];
 
 export interface TechnologyEntry {

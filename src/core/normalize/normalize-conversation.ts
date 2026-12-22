@@ -13,6 +13,7 @@ function hash(value: string): string {
 export function normalizeConversation(extracted: ExtractedConversation): UniversalConversation {
   const occurrences = new Map<string, number>();
   const conversationId = extracted.conversationId;
+  const platform = extracted.platform ?? "chatgpt";
 
   const messages = extracted.messages.map((message) => {
     const content = message.content.replace(/\r\n?/g, "\n");
@@ -21,13 +22,13 @@ export function normalizeConversation(extracted: ExtractedConversation): Univers
     occurrences.set(signature, occurrence + 1);
 
     const messageId = message.sourceId?.trim()
-      ? `chatgpt_${message.sourceId.trim()}`
+      ? `${platform}_${message.sourceId.trim()}`
       : `msg_${hash(`${conversationId}\u0000${signature}\u0000${occurrence}`)}`;
 
     return {
       conversation_id: conversationId,
       message_id: messageId,
-      platform: "chatgpt" as const,
+      platform,
       role: message.role,
       content,
       timestamp: message.timestamp ?? null,
@@ -37,7 +38,7 @@ export function normalizeConversation(extracted: ExtractedConversation): Univers
 
   return {
     conversation_id: conversationId,
-    platform: "chatgpt",
+    platform,
     title: extracted.title?.trim() || null,
     messages,
   };

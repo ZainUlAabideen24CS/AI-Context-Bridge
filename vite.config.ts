@@ -16,17 +16,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         popup: resolve(popupRoot, "index.html"),
-        serviceWorker: resolve(projectRoot, "src/background/service-worker.ts"),
-        contentScript: resolve(projectRoot, "src/content/content-script.ts"),
-      },
-      output: {
-        entryFileNames: (chunk) => {
-          if (chunk.name === "serviceWorker") return "background/service-worker.js";
-          if (chunk.name === "contentScript") return "content/content-script.js";
-          return "assets/[name]-[hash].js";
-        },
-        chunkFileNames: "assets/[name]-[hash].js",
-        assetFileNames: "assets/[name]-[hash][extname]",
       },
     },
   },

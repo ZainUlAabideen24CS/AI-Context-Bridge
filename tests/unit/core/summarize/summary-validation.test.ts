@@ -40,7 +40,7 @@ describe("validateContextSummary", () => {
     expect(result.context.items.some((item) =>
       item.category === "problem" && item.originRole === "assistant",
     )).toBe(true);
-    expect(result.context.markdown).not.toContain("Assistant statement;");
+    expect(result.context.markdown).not.toContain("Assistant note:");
     expect(result.validation.valid).toBe(true);
     expect(result.validation.errors).toEqual([]);
   });
