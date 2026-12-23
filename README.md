@@ -1,245 +1,181 @@
 <div align="center">
 
-# 🌉 AI Context Bridge
+<img src="public/icons/icon-128.png" alt="AI Context Bridge logo" width="96" height="96" />
 
-### Carry your AI conversation context from one assistant to another.
+# AI Context Bridge
 
-**A local-first Chrome extension for extracting conversations, creating reusable summaries, and keeping important AI context within reach.**
+**Take a conversation from one AI and continue it in another — privately, in your browser.**
 
-[![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![Vitest](https://img.shields.io/badge/Tests-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
+![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Tests](https://img.shields.io/badge/tests-vitest-6E9F18?logo=vitest&logoColor=white)
+![Privacy](https://img.shields.io/badge/data-stays%20on%20your%20device-success)
 
 </div>
 
 ---
 
-## ✨ Overview
+## What it does
 
-AI Context Bridge helps solve a common problem: **valuable context gets trapped inside long AI conversations.**
+You are deep into a chat with ChatGPT, Claude, Gemini, Perplexity or DeepSeek, and you want to carry on in a different AI — without explaining everything again.
 
-When you switch to another AI assistant or start a new chat, you often have to explain the project, requirements, decisions, and previous work all over again.
+**AI Context Bridge** reads the open conversation, builds a clean summary you can edit, and lets you copy it (or the whole chat) into a new AI in one click.
 
-AI Context Bridge makes that process easier. It extracts an open conversation, organizes its messages, generates a reusable summary, and lets you copy or save the context for later.
+1. **Extract** — reads the whole conversation from the page (long chats are scrolled automatically).
+2. **Summarize** — creates a structured context summary: goal, all your requests, decisions, completed work, problems, next steps.
+3. **Continue** — copy the summary or the full chat, save it locally, or open another AI in a new tab.
 
-> **Capture once. Keep the context. Continue anywhere.**
+<!--
+Add screenshots after you take them, then remove this comment:
 
-## 🚀 Key Features
+<p align="center">
+  <img src="docs/screenshots/popup.png" alt="Popup" width="320" />
+  <img src="docs/screenshots/summary.png" alt="Summary" width="320" />
+</p>
+-->
 
-<table>
-  <tr>
-    <td width="50%">
-      <h3>🔎 Conversation Extraction</h3>
-      Extracts messages from supported AI chat platforms and keeps speaker labels and message order.
-    </td>
-    <td width="50%">
-      <h3>🧠 Structured AI Context</h3>
-      Turns lengthy conversations into organized summaries containing useful information and decisions.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <h3>📋 Copy Full Conversation</h3>
-      Copy the extracted conversation in a readable format for reuse in another AI assistant.
-    </td>
-    <td width="50%">
-      <h3>📝 Copy Summary</h3>
-      Copy a concise, structured summary instead of sharing the entire conversation.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <h3>💾 Local Saving</h3>
-      Save generated summaries in browser storage and access them again when needed.
-    </td>
-    <td width="50%">
-      <h3>⚡ Simple Extension Experience</h3>
-      Use the focused popup workflow without unnecessary developer-facing tools.
-    </td>
-  </tr>
-</table>
+## Features
 
-## 🌐 Platform Support
+- **Five platforms to read from:** ChatGPT, Claude, Gemini, Perplexity and DeepSeek.
+- **Five platforms to continue in:** the same five, opened from a dropdown.
+- **Full chat or summary:** *Copy summary* for a short context, *Copy full chat* for the complete transcript (who said what, in order).
+- **Works on very long chats:** the page is scrolled automatically and the pieces are stitched together, so older messages are not lost.
+- **Clean summaries:** removes page clutter, pasted terminal output, source links and earlier summaries pasted into the chat.
+- **English and Roman Urdu/Hindi:** the rules understand requests like *"banao"*, *"chahiye"*, *"masla"*, *"ho gaya"*.
+- **Editable and savable:** edit the summary in the popup and save it in your browser for later.
+- **Private by design:** everything runs locally. No server, no account, no analytics.
 
-| AI Platform | Conversation Extraction | Summary Generation |
-|---|:---:|:---:|
+## Supported platforms
+
+| Platform | Read conversation | Continue in |
+| --- | :---: | :---: |
 | ChatGPT | ✅ | ✅ |
 | Claude | ✅ | ✅ |
 | Gemini | ✅ | ✅ |
+| Perplexity | ✅ | ✅ |
 | DeepSeek | ✅ | ✅ |
-| Perplexity | — | — |
 
-**Note:** Perplexity is currently listed as a destination option, but conversation extraction and summary generation are not implemented for it yet.
+> Chat sites change their page layout from time to time. If extraction stops working on one of them, please open an issue.
 
-## 🔄 How It Works
+## Install (from source)
 
-```mermaid
-flowchart TD
-    A["💬 Open an AI conversation"] --> B["🌉 Launch AI Context Bridge"]
-    B --> C["🔎 Extract conversation"]
-    C --> D["🧹 Normalize and organize messages"]
-    D --> E["🧠 Generate structured summary"]
-    E --> F{"What do you need?"}
-    F --> G["📋 Copy full conversation"]
-    F --> H["📝 Copy summary"]
-    F --> I["💾 Save summary locally"]
-    G --> J["🚀 Continue in another AI assistant"]
-    H --> J
-    I --> K["🔁 Reuse saved context later"]
-```
-
-## 🧰 Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| ![Chrome](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white) | Extension platform and APIs |
-| ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) | Popup user interface |
-| ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white) | Type-safe application development |
-| ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white) | Development and build tooling |
-| ![Vitest](https://img.shields.io/badge/Vitest-Testing-6E9F18?logo=vitest&logoColor=white) | Unit testing |
-| **Chrome Storage API** | Local storage for saved context |
-
-## 🗂️ Project Structure
-
-The project is organized into focused areas for the extension runtime, platform adapters, shared logic, popup interface, and tests.
-
-```text
-AI-Context-Bridge/
-├── public/
-│   └── manifest.json
-├── scripts/
-│   └── build-extension.mjs
-├── src/
-│   ├── background/
-│   ├── content/
-│   │   └── adapters/
-│   ├── core/
-│   │   ├── normalize/
-│   │   ├── process/
-│   │   └── summarize/
-│   ├── popup/
-│   └── shared/
-├── tests/
-│   └── unit/
-├── package.json
-└── README.md
-```
-
-*This is a high-level structure overview; exact filenames and folders may vary as the project evolves.*
-
-## ⚙️ Getting Started
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- [Node.js](https://nodejs.org/) (LTS recommended)
-- npm (included with Node.js)
-- Google Chrome or another Chromium-based browser
-
-### 1. Clone the repository
+Requirements: [Node.js](https://nodejs.org/) 18 or newer and Google Chrome (or another Chromium browser).
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AI-Context-Bridge.git
-cd AI-Context-Bridge
-```
-
-Replace `YOUR_USERNAME` and the repository URL with your actual GitHub details.
-
-### 2. Install dependencies
-
-```bash
+git clone https://github.com/<your-username>/ai-context-bridge.git
+cd ai-context-bridge
 npm install
-```
-
-### 3. Run the tests
-
-```bash
-npm test
-```
-
-### 4. Build the extension
-
-```bash
 npm run build
 ```
 
-### 5. Load the extension in Chrome
+Then load it into Chrome:
 
-1. Open `chrome://extensions` in Chrome.
-2. Enable **Developer mode**.
-3. Select **Load unpacked**.
-4. Choose the generated `dist` folder inside the project.
-5. Open a supported AI chat website and launch AI Context Bridge from the extensions menu.
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the `dist` folder of this project.
+4. Pin **AI Context Bridge** to the toolbar.
 
-## 🧑‍💻 Development Commands
+## How to use
 
-| Command | Description |
-|---|---|
-| `npm install` | Install project dependencies |
-| `npm test` | Run the test suite |
-| `npm run build` | Build the Chrome extension |
+1. Open a conversation on ChatGPT, Claude, Gemini, Perplexity or DeepSeek.
+2. Click the extension icon. The page is recognised automatically.
+3. Press **Extract conversation** (long chats can take a minute — keep the popup open).
+4. Press **Summarize** to build the summary, or **Copy full chat** to copy the whole conversation.
+5. Pick another AI under **Continue in another AI**, press **Open**, and paste.
 
-## 🔐 Privacy-First Approach
+## How it works
 
-AI Context Bridge is designed around local-first operation.
-
-- 🖥️ Conversation extraction is initiated from the user's active browser tab.
-- 💾 Saved summaries are stored locally using browser storage.
-- 🌐 The project is not designed to upload conversation content to a project backend.
-- 🔍 Review the source code and extension permissions to understand exactly how your build handles data.
-
-**Important:** Browser storage is local to the browser profile and is not the same as encrypted cloud backup. Always avoid saving sensitive information unless you understand the risks.
-
-## 🧪 Testing
-
-The project uses **Vitest** for unit testing.
-
-Run:
-
-```bash
-npm test
+```
+Page ──► Detect platform ──► Extract messages ──► Clean ──► Classify ──► Summary
+          (service worker)    (content script,      (remove   (rule-based,   (Markdown,
+                               auto-scroll)          noise)    no AI)         editable)
 ```
 
-The latest test run recorded during development passed **220 tests**. Test results can change as the codebase is updated, so run the command above to verify the current version.
+| Step | What happens | Code |
+| --- | --- | --- |
+| Detect | Recognises the platform from the page address. | `src/shared/platform-matching.ts` |
+| Extract | One adapter per platform reads user and assistant messages from the page. A scroller collects every message of long chats and joins the pieces without duplicates. | `src/content/adapters/`, `src/content/collect-across-scroll.ts` |
+| Clean | Drops page labels, terminal output, tracking links and pasted summaries. | `src/core/process/sanitize.ts` |
+| Classify | Sorts sentences into goal, requirements, decisions, work done, problems and next steps using readable rules. | `src/core/process/` |
+| Summarize | Builds the Markdown summary, keeps the most important and most recent items per section, and checks every item can be traced back to a message. | `src/core/summarize/` |
 
-## 🛣️ Roadmap
+The summary is produced by **fixed rules, not by an AI model**, so the same chat always gives the same result and nothing is sent anywhere.
 
-- [x] Core conversation extraction for supported platforms
-- [x] Structured conversation summaries
-- [x] Copy full conversation
-- [x] Copy generated summary
-- [x] Save summaries locally
-- [ ] Improve resilience to AI platform interface changes
-- [ ] Expand platform support
-- [ ] Add more context export and organization options
+## Privacy and permissions
 
-## 🤝 Contributing
+- Conversation text is read **only when you press Extract** on the tab you are looking at.
+- It is processed **inside your browser**. Nothing is uploaded, nothing is sold, there is no tracking.
+- Saved summaries are kept in `chrome.storage.local` on your device.
 
-Suggestions, bug reports, and contributions are welcome.
+| Permission | Why it is needed |
+| --- | --- |
+| `activeTab` | Read the chat on the tab you click the extension on. |
+| `scripting` | Run the reader on that tab. |
+| `storage` | Save your summaries locally. |
 
-1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/your-feature`.
-3. Make your changes and run the tests.
-4. Commit your work: `git commit -m "Add: your feature"`.
-5. Push the branch and open a Pull Request.
+There are no broad host permissions.
 
-For bug reports, include the platform, steps to reproduce, and any relevant error details. Do not include private conversation content or secrets.
+## Development
 
-## 📄 License
+```bash
+npm install        # install dependencies
+npm test           # run the test suite (Vitest)
+npm run typecheck  # TypeScript check
+npm run build      # build the extension into dist/
+npm run dev        # preview the popup UI with Vite
+```
 
-No license has been added to this repository yet. Until a license is provided, the project remains under its copyright owner's rights and reuse is not automatically permitted.
+After `npm run build`, reload the extension in `chrome://extensions` and refresh the chat page.
+
+### Project structure
+
+```
+public/            manifest.json and icons
+scripts/           build helpers
+src/
+  background/      service worker (page detection, extraction requests)
+  content/         content script, platform adapters, auto-scroll collector
+  core/
+    process/       cleaning, classification, deduplication, prioritisation
+    summarize/     summary Markdown, overview, validation
+    documents/     copy, save, destinations, full-chat transcript
+  popup/           the popup UI (React + Tailwind)
+  shared/          types shared by all parts
+tests/             unit tests
+docs/SRS.md        requirements document
+```
+
+## Known limitations
+
+- The summary is **rule-based**: it picks and sorts sentences, it does not "understand" the chat like an AI. Treat the top of the summary (goal, requests, latest state) as the most reliable part and edit the rest as needed.
+- A problem that was solved later in the chat can still appear under *Problems*.
+- Attachments (files, images) are not read; only their names are noted when the page shows them.
+- Very long chats are read by scrolling and can take a minute or two.
+- Page layouts of the AI sites change; an adapter may need an update when that happens.
+
+## Roadmap
+
+- [ ] Mark problems as solved when a later message resolves them.
+- [ ] Read attachments and images where the page allows it.
+- [ ] Copilot as a source and destination.
+- [ ] Optional summary length (short / detailed).
+- [ ] Publish on the Chrome Web Store.
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+1. Fork the repository and create a branch.
+2. Run `npm test` and `npm run typecheck` before you open a pull request.
+3. When you report a broken platform, include the platform name and, if you can, the page address (without private content).
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ---
 
 <div align="center">
-
-### 🌉 AI Context Bridge
-
-**Your conversations. Your context. Your workflow.**
-
-<sub>Built to make switching between AI assistants easier.</sub>
-
+Made by <strong>&lt;Your Name&gt;</strong> · Logo and name: <strong>AI Context Bridge</strong>
 </div>
