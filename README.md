@@ -177,5 +177,5 @@ Released under the [MIT License](LICENSE).
 ---
 
 <div align="center">
-Made by <strong>&lt;Your Name&gt;</strong> · Logo and name: <strong>AI Context Bridge</strong>
+Made by <strong>&lt;Zain Ul Aabideen&gt;</strong> · Logo and name: <strong>AI Context Bridge</strong>
 </div>
