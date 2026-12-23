@@ -26,6 +26,7 @@ const extraction = {
   validation: { emptyMessageCount: 0, duplicateMessageCount: 0, warnings: [] },
 };
 
+let detectionPlatform = "claude";
 let container: HTMLElement;
 let root: Root;
 let writeText: ReturnType<typeof vi.fn>;
@@ -40,6 +41,7 @@ const click = async (label: string) => { await act(async () => { button(label).c
 const flush = async () => { await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); }); };
 
 beforeEach(async () => {
+  detectionPlatform = "claude";
   tabsCreate = vi.fn();
   writeText = vi.fn(async () => undefined);
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
@@ -47,7 +49,7 @@ beforeEach(async () => {
     storage: { local: { get: async () => ({}), set: async () => undefined } },
     runtime: {
       sendMessage: vi.fn(async (request: { type: string }) => {
-        if (request.type === "DETECT_ACTIVE_PLATFORM") return { ok: true, result: detection };
+        if (request.type === "DETECT_ACTIVE_PLATFORM") return { ok: true, result: { ...detection, platform: detectionPlatform } };
         if (request.type === "EXTRACT_ACTIVE_CONVERSATION") return { ok: true, result: extraction };
         return { ok: false, error: "unexpected request" };
       }),
@@ -92,6 +94,15 @@ describe("popup", () => {
     expect(text).not.toContain("diagnostic");
     for (const label of ["Extract conversation", "Summarize", "Copy summary", "Copy full chat", "Save locally"]) {
       expect(button(label)).toBeTruthy();
+    }
+  });
+
+  it("offers extraction on Perplexity, Gemini and DeepSeek pages too", async () => {
+    for (const platform of ["perplexity", "gemini", "deepseek", "chatgpt"]) {
+      detectionPlatform = platform;
+      await click("Check current page again");
+      await flush();
+      expect(button("Extract conversation")).toBeTruthy();
     }
   });
 

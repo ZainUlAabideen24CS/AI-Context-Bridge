@@ -4,7 +4,7 @@ import type { ConversationExtractionResult, ExtractionProgress, ExtractionProgre
 import type { ContextProcessResult } from "../core/process/types";
 import { processConversation } from "../core/process/pipeline";
 import type { RuntimeRequest, RuntimeResponse } from "../shared/types/messages";
-import type { PlatformDetectionResult, DestinationPlatform } from "../shared/types/platform";
+import type { PlatformDetectionResult, DestinationPlatform, SupportedPlatform } from "../shared/types/platform";
 import { PLATFORM_LABELS } from "../shared/types/platform";
 import { DESTINATIONS, getDestination } from "../core/documents/destinations";
 import logoUrl from "../assets/acb-logo.png";
@@ -16,6 +16,9 @@ import type { DocumentEditState, SavedContextDocument } from "../core/documents/
 
 const documentStorage = createChromeDocumentStorage(chrome.storage.local);
 
+
+/** Platforms the extension can read a conversation from. */
+const EXTRACTABLE_PLATFORMS: readonly SupportedPlatform[] = ["chatgpt", "claude", "gemini", "deepseek", "perplexity"];
 
 const btnBase = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60";
 const btnPrimary = `${btnBase} bg-blue-600 text-white shadow-sm hover:bg-blue-700`;
@@ -284,7 +287,7 @@ export default function App() {
     setWorkflowMessage("Loaded saved context document.");
   }
 
-  const canExtract = Boolean(detection?.supported && (detection.platform === "chatgpt" || detection.platform === "claude" || detection.platform === "deepseek" || detection.platform === "gemini"));
+  const canExtract = Boolean(detection?.supported && EXTRACTABLE_PLATFORMS.includes(detection.platform as SupportedPlatform));
   const currentStep = documentState ? 4 : result ? 3 : detection?.supported ? 2 : 1;
   const platformName = detection?.platform ? PLATFORM_LABELS[detection.platform] : null;
   // Some platforms still carry an old "not implemented yet" message although extraction works for them.
@@ -353,7 +356,7 @@ export default function App() {
             </button>
           </div>
           <p className={`mt-2 text-xs ${detectionError ? "text-rose-700" : "text-slate-600"}`}>
-            {detectionError ?? pageMessage ?? "Open a chat on ChatGPT, Claude, Gemini or DeepSeek, then use this popup."}
+            {detectionError ?? pageMessage ?? "Open a chat on ChatGPT, Claude, Gemini, Perplexity or DeepSeek, then use this popup."}
           </p>
           {canExtract && (
             <button

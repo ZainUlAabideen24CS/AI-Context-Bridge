@@ -8,11 +8,12 @@ import { ChatGptAdapter } from "./adapters/chatgpt-adapter";
 import { ClaudeAdapter } from "./adapters/claude-adapter";
 import { DeepSeekAdapter } from "./adapters/deepseek-adapter";
 import { GeminiAdapter } from "./adapters/gemini-adapter";
+import { PerplexityAdapter } from "./adapters/perplexity-adapter";
 import { extractAcrossScroll } from "./collect-across-scroll";
 import { loadFullHistory } from "./history-loader";
 import { detectPlatform } from "./platform-detection";
 
-const adapterRegistry = new AdapterRegistry([new ChatGptAdapter(), new ClaudeAdapter(), new DeepSeekAdapter(), new GeminiAdapter()]);
+const adapterRegistry = new AdapterRegistry([new ChatGptAdapter(), new ClaudeAdapter(), new DeepSeekAdapter(), new GeminiAdapter(), new PerplexityAdapter()]);
 
 const contentWindow = window as Window & { __aiContextBridgeInstalled?: boolean };
 
@@ -48,7 +49,8 @@ if (!contentWindow.__aiContextBridgeInstalled) {
           ? adapter.platform === "chatgpt" ? "ChatGptAdapter"
             : adapter.platform === "claude" ? "ClaudeAdapter"
               : adapter.platform === "deepseek" ? "DeepSeekAdapter"
-                : adapter.platform === "gemini" ? "GeminiAdapter" : null
+                : adapter.platform === "gemini" ? "GeminiAdapter"
+                  : adapter.platform === "perplexity" ? "PerplexityAdapter" : null
           : null;
         if (detectedPlatform === "gemini") {
           console.info("[AI Context Bridge][Gemini]", {
@@ -59,9 +61,9 @@ if (!contentWindow.__aiContextBridgeInstalled) {
           });
         }
         if (!adapter) throw new Error("Conversation extraction is not implemented for this platform.");
-        // Claude and ChatGPT may keep only the messages near the viewport in the page, so walk the whole chat.
+        // Claude, ChatGPT and Perplexity may keep only the messages near the viewport in the page, so walk the whole chat.
         const pageUrl = window.location.href;
-        const extracted = detectedPlatform === "claude" || detectedPlatform === "chatgpt"
+        const extracted = detectedPlatform === "claude" || detectedPlatform === "chatgpt" || detectedPlatform === "perplexity"
           ? (await extractAcrossScroll(document, () => adapter.extract(document, pageUrl))).result
           : adapter.extract(document, pageUrl);
         reportProgress("validating", "Checking messages and preparing the conversation data...");
